@@ -1,13 +1,14 @@
 import { check } from './ethereum.js'
-import { cores, getLanes, threaded } from './power.js'
+import { parallelWorker } from './terminal/proof-worker.js'
+import { cores, getLanes, threaded, terminalMode, singleThread } from './power.js'
 import { keepKeys, readKeys, dropKeys } from './journal.js'
 const enc = new TextEncoder()
 const base64 = (b) =>
   btoa(Array.from(new Uint8Array(b), (n) => String.fromCharCode(n)).join(''))
 const open = new Map()
 
-// One engine does everything when threads are available. Without them two
-// engines, one per Octra wallet, still use two cores.
+// The terminal always shares one engine and queues local work. The website
+// can use a separate engine per wallet without shared memory.
 const engines = new Map()
 const early = new Map()
 const plans = new Map()
@@ -17,7 +18,12 @@ const roomy = () => cores() >= 6 && memory() >= 8
 const together = (lanes) =>
   !threaded() || lanes < 4 ? 1 : lanes >= 8 && memory() >= 8 ? 4 : 2
 function start(lanes, jobs = 1) {
-  const worker = new Worker('/prover.mjs', { type: 'module' })
+  const worker = terminalMode && lanes === 4
+    ? parallelWorker(() => {
+        singleThread()
+        me.lanes = 1
+      })
+    : new Worker('/prover.mjs', { type: 'module' })
   const waiting = new Map()
   const queue = []
   let last = 0,
@@ -89,7 +95,7 @@ export async function prove(data) {
   }
 }
 function proveOn(side, data, rank) {
-  const slot = !threaded() && roomy() ? side : 'all'
+  const slot = !terminalMode && !threaded() && roomy() ? side : 'all'
   let w = engines.get(slot)
   // A new thread count applies when the engine is free.
   if (w && (w.broken || (w.idle() && w.lanes !== getLanes()))) {
@@ -99,7 +105,11 @@ function proveOn(side, data, rank) {
     w = tight ? start(getLanes(), 1) : null
     if (w) engines.set(slot, w)
   }
-  if (!w) engines.set(slot, (w = start(getLanes(), together(getLanes()))))
+  if (!w) {
+    const lanes = getLanes()
+    w = start(lanes, terminalMode ? 1 : together(lanes))
+    engines.set(slot, w)
+  }
   return w.run(data, rank)
 }
 

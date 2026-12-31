@@ -45,6 +45,10 @@ Codex in Octra CLI is the tested natural-language path.
 
 Claude inside Octra only receives Octra's native MCP server. The Handoff bridge was tested with an in-memory ledger. No guarantee that every agent will discover or follow the instructions. Shade exposes no signing or approval tool.
 
+## Local proof performance
+
+Shade uses four proof threads when Chromium reports at least four logical cores, 8 GB of device memory and support for shared memory. Otherwise it uses one. A failed parallel worker, a startup stall of 15 seconds or a local calculation exceeding 10 minutes switches the current session to one thread. Only the unfinished local calculation is retried. No deposit is resubmitted by this switch.
+
 ## Restart and recovery
 
 A registered MCP client starts the adapter on demand after reboot. For direct chat or paid Handoffs, run the install command again after reboot. To start a new paid session, finish any routes, run `npx shade-mcp disable`, wait three seconds and install again with Octra unlocked. A running adapter keeps its existing reply limit. Disabling removes the active adapter registration. The pinned note and clients' MCP entries remain. Remove each with its client's `mcp remove shade` command if desired.

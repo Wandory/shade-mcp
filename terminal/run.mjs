@@ -194,10 +194,8 @@ export async function companion({
           headers: {
             'Cross-Origin-Opener-Policy': 'same-origin',
             'Cross-Origin-Embedder-Policy': 'require-corp',
-            // Nested Emscripten workers cannot load through the intercepted
-            // terminal origin. Select the single-thread engine before startup.
-            'Permissions-Policy': 'cross-origin-isolated=()',
             'Content-Security-Policy':
+              (file === 'prover.mjs' ? "worker-src 'self' blob:; " : '') +
               "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' " +
               [...allowed].join(' ') +
               "; img-src 'self' data:; font-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",

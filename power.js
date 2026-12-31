@@ -1,3 +1,9 @@
+import { proofLanes } from './terminal/proof-worker.js'
+export const terminalMode = import.meta.env?.MODE === 'terminal'
+let downgraded = false
+export function singleThread() {
+  downgraded = true
+}
 // Thread preference for local proofs. Safe to import outside a browser.
 const KEY = 'veil.threads'
 const TIMES = 'veil.speed'
@@ -35,6 +41,8 @@ export function presets(max = maxLanes()) {
 export const defaultLanes = (max = maxLanes()) =>
   Math.max(Math.min(4, max), Math.round(max * 0.75))
 export function getLanes() {
+  if (terminalMode)
+    return downgraded ? 1 : proofLanes(cores(), globalThis.navigator?.deviceMemory, threaded())
   const saved = read(KEY)
   return saved ? clampLanes(saved) : defaultLanes()
 }

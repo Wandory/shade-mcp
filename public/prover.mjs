@@ -4,7 +4,7 @@
 let ready
 const waiting = new Set()
 let timer
-async function open(wanted, jobs) {
+async function open(wanted, jobs, managed) {
   const shared = crossOriginIsolated && typeof SharedArrayBuffer !== 'undefined'
   const lanes = shared
     ? Math.max(
@@ -19,8 +19,28 @@ async function open(wanted, jobs) {
   if (lanes > 1)
     try {
       const { default: init } = await import('./parallel.mjs')
-      return { module: await init({ lanes, jobs }), lanes }
-    } catch {
+      if (!managed && location.hostname !== 'shade-local.invalid')
+        return { module: await init({ lanes, jobs }), lanes }
+      // Chromium interception does not reliably reach nested module workers.
+      // Give Emscripten the local, same-origin module as a worker URL.
+      const source = await fetch('/parallel.mjs', {
+        redirect: 'error',
+        mode: 'same-origin',
+      })
+      if (!source.ok) throw Error('Missing parallel module')
+      const url = URL.createObjectURL(
+        new Blob([await source.arrayBuffer()], { type: 'text/javascript' }),
+      )
+      try {
+        return {
+          module: await init({ lanes, jobs, mainScriptUrlOrBlob: url }),
+          lanes,
+        }
+      } finally {
+        URL.revokeObjectURL(url)
+      }
+    } catch (error) {
+      if (managed) throw error
       // Not enough memory for the threads: one thread still works.
     }
   const { default: init } = await import('./kernel.mjs')
@@ -38,11 +58,15 @@ function collect(module, lanes) {
   else timer = null
 }
 self.onmessage = async ({
-  data: { id, lanes: wanted = 4, jobs = 1, ...data },
+  data: { id, lanes: wanted = 4, jobs = 1, notifyReady, ...data },
 }) => {
   try {
-    ready ||= open(wanted, jobs)
+    ready ||= open(wanted, jobs, notifyReady)
     const { module, lanes } = await ready
+    if (notifyReady) {
+      if (lanes !== wanted) throw Error('Thread count unavailable')
+      self.postMessage({ id, ready: true, lanes })
+    }
     waiting.add(id)
     const started = module.ccall(
       'start',
