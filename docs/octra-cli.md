@@ -2,7 +2,11 @@
 
 This experimental integration uses the Octra CLI 0.6.4 custom agent interface and its standard MCP server. The local adapter interprets explicit commands. It does not need an LLM subscription. Use a test wallet and small amounts only. The terminal flow has been simulated, including owner rejection and recovery. No mainnet payment was made in these tests.
 
-## Install
+## Install from npm
+
+In your system terminal run `npx shade-mcp install`. See the [quick start](https://github.com/Wandory/shade-mcp#quick-start) for OS requirements and permissions. Restart Octra after registration. Optional Handoffs require an unlocked workspace and explicit consent to paid replies. The remaining npm scripts on this page are for a Git checkout only.
+
+## Install from source
 
 Use Node 24, npm, desktop Chrome or Chromium and an unmodified Octra CLI installation. The launcher prefers the sibling octra-cli checkout. Set OCTRA_CLI to the full path of cli/cloud.mjs to select another checkout. Set CHROME to the executable if auto-detection fails.
 

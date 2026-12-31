@@ -1,4 +1,4 @@
-﻿"""Configure only the dedicated Shade Codex profile. Requires Python 3.11+."""
+﻿"""Set up a dedicated profile or opt in for a newly registered client."""
 import json
 import os
 from pathlib import Path
@@ -41,6 +41,13 @@ def configure(path, node, args):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--new-client"]:
+        path = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "config.toml"
+        server = tomllib.loads(path.read_text())["mcp_servers"]["shade"]
+        if server["command"] != sys.argv[2] or server.get("args") != [sys.argv[3]]:
+            raise ValueError("Unexpected registration")
+        configure(path, sys.argv[2], [sys.argv[3]])
+        sys.exit(0)
     home = Path.home() / ".shade-swap" / "codex-profile"
     args = [str(Path(__file__).with_name("mcp.mjs").resolve())]
     if len(sys.argv) > 1:

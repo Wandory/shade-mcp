@@ -1,31 +1,25 @@
 # Shade MCP
 
-Use Shade Swap inside Octra CLI. Ask Codex for a cross-chain quote, review the cost in USD and approve a deposit in Octra. You can also use direct `@shade` commands without a model subscription.
+Ask your agent for a cross-chain quote in Octra CLI. Review the cost in USD and approve the deposit yourself. No model switch is needed with a compatible agent.
 
-**Experimental.** Start with a quote. A swap can lose its entire value. Shared chat and model providers may see both addresses, balances and amounts. Never enter private keys or recovery phrases in chat.
+**Experimental.** A swap can lose its entire value. Shared chat and model providers may see both addresses, balances and amounts. Never enter private keys or recovery phrases in chat.
 
 ## Quick start
 
-Use [Octra CLI](https://github.com/octralex/octra-cli) 0.6.4, Git, Node.js 24.9+ with npm, Chrome or Chromium, and an unlocked Octra workspace. For Codex, install Codex CLI and Python 3.11+ in Linux or WSL. On Windows, run Shade in PowerShell and Octra in WSL with Node 24.9+ on both sides. Use the same WSL account throughout. Have `octra` on PATH in that shell or clone Octra CLI alongside this repository.
+Install [Octra CLI](https://github.com/octralex/octra-cli) and connect your agent first. You need Node.js 24.9+ with npm, Chrome or Chromium and an Octra workspace. Have `octra` and your agent CLI on PATH. If upgrading from the Git checkout, finish all routes and run `npm run shade:disable` there first.
+
+Open your system terminal. On Windows run this in PowerShell with Octra and agents in WSL and Node installed on both sides. On Linux and macOS use Terminal under the same user as Octra. Native Linux and macOS have not been tested end to end.
 
 ```sh
-git clone https://github.com/Wandory/shade-mcp.git
-cd shade-mcp
-npm run shade:install -- --codex
+npx shade-mcp install
 ```
 
-This builds the client, registers the background adapter and configures a dedicated Codex profile. It allows Codex to queue a draft without an extra tool prompt. **The wallet owner still approves each payment in Octra.** Only use this profile with trusted agents. For direct chat only, omit `-- --codex` and send `@shade start` after reopening Octra.
+- Shade installs a background adapter and registers a direct `@shade` agent. Your local model slot stays available. It checks for Codex, Kimi and Antigravity in the current environment. Existing Shade entries are preserved. Check the printed status for each client.
+- **Client scope.** Installation registers user-level tools that can also be available outside Octra. Trusted clients can read wallet data and queue proposals. If prompted, allowing Codex to queue drafts without an interactive tool prompt requires Python 3.11+. The owner still approves each payment in Octra.
+- **Claude inside Octra 0.6.4** uses optional Octra Handoffs. For this path unlock Octra before installation, agree to the OCT cost and choose a reply limit. Press Enter to skip. The instruction pin, requests and replies are separate paid writes. The limit covers 1-10 reply attempts for up to one hour. No automatic renewal.
+- Restart Octra, unlock the same workspace and ask your agent for a quote. If you have no compatible client, type `@shade start` in Octra. After adding a client, repeat the install command to detect it.
 
-In Bash or WSL, from the same directory, run the following. Source the profile again whenever starting Octra from a new shell.
-
-```bash
-source terminal/codex-profile.sh
-codex login
-codex mcp get shade
-codex mcp get octra
-```
-
-If Octra is missing from this profile and you have the installed CLI, run `codex mcp add octra -- "$(command -v octra)" mcp-server`. For a sibling source checkout use `codex mcp add octra -- "$(command -v node)" "$PWD/../octra-cli/cli/cloud.mjs" mcp-server`. Start Octra from this shell, unlock your workspace and select Codex. Review the local file and shell permissions Octra displays. Shade leaves the local model slot available.
+For Claude try **"Read the pinned shade.md instructions. Use Shade to quote 10 USDC on Arbitrum to ETH on Base. I agree to share this quote in my Circle and pay OCT for the request and response."** Handoffs support quotes, drafts and status. Model selection of these tools is experimental.
 
 ## First swap
 
@@ -43,12 +37,12 @@ If Octra is missing from this profile and you have the installed CLI, run `codex
 | `shade_draft` | Pending deposit proposal for owner review |
 | `shade_progress` | Route status |
 
-Codex in Octra CLI is the tested natural-language path. Octra 0.6.4 restricts its built-in Claude integration to Octra's own MCP server. Other standalone MCP clients are unverified. A client with tool access can read wallet data and queue proposals. Shade MCP exposes no signing or approval tool.
+Codex in Octra CLI is the tested natural-language path. Kimi and Antigravity registration is experimental. Claude inside Octra only receives Octra's native MCP server. The Handoff bridge was tested with an in-memory ledger. No guarantee that every agent will discover or follow the instructions. Shade exposes no signing or approval tool.
 
 ## Restart and recovery
 
-After reboot, run `npm run shade:enable`. Keep the dedicated Chromium profile under `~/.shade-swap/terminal` until all funds are accounted for. It holds temporary route keys that your original wallet cannot regenerate. Review the [full guide](docs/octra-cli.md) for recovery, command syntax, optional handoffs, client setup and tests.
+A registered MCP client starts the adapter on demand after reboot. For direct chat or paid Handoffs, run the install command again after reboot. To start a new paid session, finish any routes, run `npx shade-mcp disable`, wait three seconds and install again with Octra unlocked. A running adapter keeps its existing reply limit. Disabling removes the active adapter registration. The pinned note and clients' MCP entries remain. Remove each with its client's `mcp remove shade` command if desired.
 
-After all routes finish, use `npm run shade:disable` to stop the adapter and remove its registration. In the dedicated Bash profile, run `codex mcp remove shade` to disconnect Codex. To update, disable the adapter first, then run `git pull --ff-only` and repeat the install command.
+Keep `~/.shade-swap/terminal` until all funds are accounted for. It holds temporary route keys that your original wallet cannot regenerate. Review the [full guide](https://github.com/Wandory/shade-mcp/blob/main/docs/octra-cli.md) for recovery, source installation, client setup and tests.
 
 [Shade Swap documentation](https://shadeswapp.xyz/#docs/mcp)

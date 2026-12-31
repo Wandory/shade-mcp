@@ -139,7 +139,7 @@ export async function rpc(msg, call = invoke) {
     }
   }
 }
-if (import.meta.main) {
+export async function stdio() {
   for await (const line of createInterface({ input: process.stdin })) {
     let result
     try {
@@ -154,3 +154,5 @@ if (import.meta.main) {
     if (result) process.stdout.write(JSON.stringify(result) + '\n')
   }
 }
+
+if (import.meta.main) await stdio()

@@ -1,6 +1,6 @@
 {
   "name": "shade-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shade Swap tools for Octra CLI and MCP clients",
   "main": "terminal/mcp.mjs",
   "scripts": {
@@ -13,24 +13,43 @@
     "preoctra": "npm run shade:build",
     "octra": "node terminal/open.mjs",
     "shade:enable": "npm run shade:build && node terminal/background.mjs",
-    "shade:disable": "node terminal/background.mjs disable"
+    "shade:disable": "node terminal/background.mjs disable",
+    "prepack": "npm run shade:build && node -e \"require('fs').copyFileSync('package-lock.json','.build/runtime-lock.json')\""
   },
   "keywords": [],
   "author": "",
   "type": "module",
   "dependencies": {
-    "@fontsource/manrope": "^6.0.0",
-    "lucide": "^1.96.0",
     "playwright-core": "^1.66.1",
-    "viem": "^2.58.15",
-    "vite": "^8.4.6"
+    "viem": "^2.58.15"
   },
   "devDependencies": {
-    "prettier": "^3.6.2"
+    "prettier": "^3.6.2",
+    "vite": "^8.4.6",
+    "lucide": "^1.96.0",
+    "@fontsource/manrope": "^6.0.0"
   },
-  "private": true,
   "license": "UNLICENSED",
   "engines": {
     "node": ">=24.9.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wandory/shade-mcp.git"
+  },
+  "bin": {
+    "shade-mcp": "terminal/cli.mjs"
+  },
+  "files": [
+    "terminal",
+    "docs/octra-cli.md",
+    "shade-agent.mjs",
+    "holdings.js",
+    "deposit.js",
+    "journal.js",
+    "ethereum.js",
+    "engine.js",
+    ".build/terminal",
+    ".build/runtime-lock.json"
+  ]
 }

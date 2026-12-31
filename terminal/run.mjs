@@ -26,7 +26,7 @@ const allowed = new Set([
   'https://relayer-002838819188.octra.network',
   'https://1click.chaindefuser.com',
 ])
-const paths = [
+export const paths = [
   process.env.CHROME,
   '/usr/bin/chromium',
   '/usr/bin/google-chrome',
