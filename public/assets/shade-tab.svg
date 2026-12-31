@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-174 -174 348 348">
+  <style>@media(prefers-color-scheme:dark){g{fill:white}}</style>
+  <g fill="#101010">
+    <path transform="rotate(0)" d="M-86 -88L4 -168V-72L-22 -18H-86Z"/>
+    <path transform="rotate(90)" d="M-86 -88L4 -168V-72L-22 -18H-86Z"/>
+    <path transform="rotate(180)" d="M-86 -88L4 -168V-72L-22 -18H-86Z"/>
+    <path transform="rotate(270)" d="M-86 -88L4 -168V-72L-22 -18H-86Z"/>
+  </g>
+</svg>

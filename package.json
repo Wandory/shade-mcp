@@ -1,0 +1,36 @@
+{
+  "name": "shade-mcp",
+  "version": "0.1.0",
+  "description": "Shade Swap tools for Octra CLI and MCP clients",
+  "main": "terminal/mcp.mjs",
+  "scripts": {
+    "test": "node --test --test-isolation=none \"tests/unit/*.test.*\"",
+    "shade": "node shade-agent.mjs",
+    "shade:build": "vite build --mode terminal --outDir .build/terminal",
+    "shade:install": "npm ci --ignore-scripts --no-audit --no-fund && npm run shade:build && node terminal/install.mjs",
+    "shade:run": "npm run shade:build && node terminal/run.mjs",
+    "shade:tty": "npm run shade:build && node terminal/run.mjs --tty",
+    "preoctra": "npm run shade:build",
+    "octra": "node terminal/open.mjs",
+    "shade:enable": "npm run shade:build && node terminal/background.mjs",
+    "shade:disable": "node terminal/background.mjs disable"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/manrope": "^6.0.0",
+    "lucide": "^1.96.0",
+    "playwright-core": "^1.66.1",
+    "viem": "^2.58.15",
+    "vite": "^8.4.6"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  },
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24.9.0"
+  }
+}
