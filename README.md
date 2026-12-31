@@ -10,6 +10,14 @@ Install [Octra CLI](https://github.com/octralex/octra-cli) and connect your agen
 
 Open your system terminal. On Windows run this in PowerShell with Octra and agents in WSL and Node installed on both sides. On Linux and macOS use Terminal under the same user as Octra. Native Linux and macOS have not been tested end to end.
 
+If npm still lists the placeholder `0.0.0-stage`, use this verified GitHub release directly. Replace `install` with `disable` to stop it after finishing all swaps.
+
+```sh
+npx https://github.com/Wandory/shade-mcp/releases/download/v0.2.0/shade-mcp-0.2.0.tgz install
+```
+
+Once npm lists version 0.2.0 or newer, use the short command.
+
 ```sh
 npx shade-mcp install
 ```
