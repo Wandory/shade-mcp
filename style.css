@@ -2877,9 +2877,7 @@ body:has(.mast) { display:flex; flex-direction:column; align-items:center; }
 .chapter .vaultAddress {display:block;overflow-wrap:anywhere;font:14px/1.6 monospace;margin:8px 0;}
 
 /* Shade UI */
-@font-face{font-family:Basel;src:url('/assets/Basel-Grotesk-Book.woff2') format('woff2');font-weight:485;font-display:swap}
-@font-face{font-family:Basel;src:url('/assets/Basel-Grotesk-Medium.woff2') format('woff2');font-weight:535;font-display:swap}
-:root{--accent:#92a8d1;--accent-text:var(--accent);--on-accent:white;--on-accent-muted:#fffe;--accent-soft:color-mix(in srgb,var(--accent) 8%,white);--face:Basel,Arial,sans-serif}
+:root{--accent:#92a8d1;--accent-text:var(--accent);--on-accent:white;--on-accent-muted:#fffe;--accent-soft:color-mix(in srgb,var(--accent) 8%,white);--face:Outfit,Arial,sans-serif}
 body:has(.mast){background:#fafafc}
 body:has(.mast),body:has(.mast) :is(input,output,span,button,select,label,dialog,h2,p,li,dt,dd,summary,small,strong,.coin,.toasts){font-family:var(--face);font-synthesis:none}
 body:has(.mast) :is(b,strong,h1,h2,h3,.primary,.coin,.tabs a[aria-current],.mast #wallet){font-weight:535}
