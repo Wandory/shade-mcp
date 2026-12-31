@@ -1,0 +1,64 @@
+name: Shade platform checks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/platforms.yml'
+      - 'tests/staging/package.mjs'
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: shade-mcp
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare isolated CLI environment
+        run: |
+          uname -sm
+          node -v
+          npm -v
+          npm install --prefix "$RUNNER_TEMP/clients" --no-fund --no-audit octra-cli@0.6.4 @openai/codex@0.180.0
+          echo "$RUNNER_TEMP/clients/node_modules/.bin" >> "$GITHUB_PATH"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            echo "CHROME=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+          fi
+      - name: Install public npm release and request route status
+        run: node shade-mcp/tests/staging/package.mjs
+      - name: Build source and run unit tests
+        if: always()
+        working-directory: shade-mcp
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run shade:build
+      - name: Check browser proof worker and mocked cross-chain swap
+        if: always()
+        working-directory: shade-mcp
+        run: |
+          node tests/staging/terminal-prover.mjs
+          SHADE_TERMINAL=1 FROM=base TO=arb node tests/browser/browser-flow.mjs
+      - name: Test stock Octra proposals and encrypted handoffs
+        if: always()
+        uses: actions/checkout@v4
+        with:
+          repository: octralex/octra-cli
+          ref: 3af5b3a03664b6e3eaba2f0048cb3c69cc0269b6
+          path: octra-cli
+          persist-credentials: false
+      - name: Run mock signer and in-memory ledger
+        if: always()
+        working-directory: shade-mcp
+        run: |
+          node tests/staging/terminal-mcp.mjs
+          node tests/staging/handoff.mjs
