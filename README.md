@@ -14,7 +14,9 @@ Open your system terminal. On Windows run this in PowerShell with Octra and agen
 npx shade-mcp install
 ```
 
-[View on npm](https://www.npmjs.com/package/shade-mcp) or download the [versioned release](https://github.com/Wandory/shade-mcp/releases/tag/v0.2.0).
+[View on npm](https://www.npmjs.com/package/shade-mcp) or read the [source on GitHub](https://github.com/Wandory/shade-mcp).
+
+To upgrade from npm 0.2.0, finish all routes, run `npx shade-mcp@0.2.0 disable`, wait three seconds, then run `npx shade-mcp@0.2.1 install` and restart Octra. Keep your existing Shade profile.
 
 - Shade installs a background adapter and registers a direct `@shade` agent. Your local model slot stays available. It checks for Codex, Kimi and Antigravity in the current environment. Existing Shade entries are preserved. Check the printed status for each client.
 - **Client scope.** Installation registers user-level tools that can also be available outside Octra. Trusted clients can read wallet data and queue proposals. If prompted, allowing Codex to queue drafts without an interactive tool prompt requires Python 3.11+. The owner still approves each payment in Octra.
@@ -41,7 +43,7 @@ For Claude try **"Read the pinned shade.md instructions. Use Shade to quote 10 U
 
 Codex in Octra CLI is the tested natural-language path.
 
-**Changes since npm 0.2.0** (source only). Antigravity CLI 1.5.32 returned a live quote through Octra with a test workspace after fixing network argument aliases. Windows users running Octra in WSL still need an executable named `agy` on their WSL PATH. Kimi Code 2.12.0 was tested with a simulated model provider and a real MCP status and quote response. Its installer now uses the user-level `mcp.json` instead of legacy commands. Remove the Shade entry through Kimi's `/mcp-config`. Both integrations remain experimental. No live payments were tested on these clients.
+**Client tests for 0.2.1** Antigravity CLI 1.5.32 returned a live quote through Octra with a test workspace after fixing network argument aliases. Windows users running Octra in WSL still need an executable named `agy` on their WSL PATH. Kimi Code 2.12.0 was tested with a simulated model provider and a real MCP status and quote response. Its installer now uses the user-level `mcp.json` instead of legacy commands. Remove the Shade entry through Kimi's `/mcp-config`. Both integrations remain experimental. No live payments were tested on these clients.
 
 Claude inside Octra only receives Octra's native MCP server. The Handoff bridge was tested with an in-memory ledger. No guarantee that every agent will discover or follow the instructions. Shade exposes no signing or approval tool.
 
