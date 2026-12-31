@@ -22,7 +22,31 @@ export function runClient(command, args) {
 // Probe before writing. Never replace a user's existing MCP definition.
 export function registerClient(id, node, entry, run = runClient) {
   if (!clients.includes(id)) throw Error('Unsupported client')
-  if (!run('which', [id])) return 'not found'
+  if (!run('which', [id])) {
+    if (
+      id === 'agy' &&
+      process.platform === 'win32' &&
+      run === runClient &&
+      run('which', ['agy.exe'])
+    ) {
+      const result = registerClient(id, process.execPath, entry, (cmd, args) =>
+        run(
+          cmd === 'agy' ? 'agy.exe' : cmd,
+          cmd === 'which' ? ['agy.exe'] : args,
+        ),
+      )
+      return result + ' (Windows). Octra in WSL requires agy on its PATH.'
+    }
+    return 'not found'
+  }
+  if (id === 'kimi' && /^v?2[.]/.test(run(id, ['--version']) || '')) {
+    const helper = asClientPath(
+      fileURLToPath(new URL('./kimi.mjs', import.meta.url)),
+    )
+    return (
+      run('node', [helper, node, entry]) || 'could not update Kimi Code config'
+    )
+  }
   const list = run(id, ['mcp', 'list', ...(id === 'codex' ? ['--json'] : [])])
   if (list === null) return 'could not inspect configuration'
   if (id === 'codex') {

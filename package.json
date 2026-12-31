@@ -1,6 +1,6 @@
 {
   "name": "shade-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Shade Swap tools for Octra CLI and MCP clients",
   "main": "terminal/mcp.mjs",
   "scripts": {

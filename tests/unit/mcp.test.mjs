@@ -87,3 +87,34 @@ test('MCP preserves draft recipient, keeps confirmation in Octra and refuses ove
     'secret review code',
   )
 })
+test('Antigravity chain aliases normalize without weakening draft validation', async () => {
+  const alt = {
+    amount: '10',
+    fromToken: 'USDC',
+    fromChain: 'arbitrum',
+    toToken: 'ETH',
+    toChain: 'Base',
+  }
+  const response = await rpc(msg('shade_quote', alt), async (_, a) =>
+    JSON.stringify(a),
+  )
+  assert.deepEqual(JSON.parse(response.result.content[0].text), {
+    amount: '10',
+    fromToken: 'USDC',
+    fromNetwork: 'arb',
+    toToken: 'ETH',
+    toNetwork: 'base',
+  })
+  for (const bad of [
+    { fromNetwork: 'eth' },
+    { amount: 10 },
+    { toNetwork: 'arb' },
+    { confirm: true },
+  ]) {
+    const result = await rpc(
+      msg('shade_draft', { ...alt, recipient: args.recipient, ...bad }),
+      () => assert.fail(),
+    )
+    assert.equal(result.error.code, -32602)
+  }
+})

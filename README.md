@@ -8,7 +8,7 @@ Ask your agent for a cross-chain quote in Octra CLI. Review the cost in USD and 
 
 Install [Octra CLI](https://github.com/octralex/octra-cli) and connect your agent first. You need Node.js 24.9+ with npm, Chrome or Chromium and an Octra workspace. Have `octra` and your agent CLI on PATH. If upgrading from the Git checkout, finish all routes and run `npm run shade:disable` there first.
 
-Open your system terminal. On Windows run this in PowerShell with Octra and agents in WSL and Node installed on both sides. On Linux and macOS use Terminal under the same user as Octra. Native Linux and macOS have not been tested end to end.
+Open your system terminal. On Windows run this in PowerShell with Octra and agents in WSL and Node installed on both sides. On Linux and macOS use Terminal under the same user as Octra. The [platform checks](https://github.com/Wandory/shade-mcp/actions/runs/52965207358) cover Ubuntu 24.04 x64 and macOS 15 on Intel and Apple Silicon. They verify the public installer, status lookup, simulated payments and recovery components without moving funds.
 
 ```sh
 npx shade-mcp install
@@ -39,7 +39,11 @@ For Claude try **"Read the pinned shade.md instructions. Use Shade to quote 10 U
 | `shade_draft` | Pending deposit proposal for owner review |
 | `shade_progress` | Route status |
 
-Codex in Octra CLI is the tested natural-language path. Kimi and Antigravity registration is experimental. Claude inside Octra only receives Octra's native MCP server. The Handoff bridge was tested with an in-memory ledger. No guarantee that every agent will discover or follow the instructions. Shade exposes no signing or approval tool.
+Codex in Octra CLI is the tested natural-language path.
+
+**Changes since npm 0.2.0** (source only). Antigravity CLI 1.5.32 returned a live quote through Octra with a test workspace after fixing network argument aliases. Windows users running Octra in WSL still need an executable named `agy` on their WSL PATH. Kimi Code 2.12.0 was tested with a simulated model provider and a real MCP status and quote response. Its installer now uses the user-level `mcp.json` instead of legacy commands. Remove the Shade entry through Kimi's `/mcp-config`. Both integrations remain experimental. No live payments were tested on these clients.
+
+Claude inside Octra only receives Octra's native MCP server. The Handoff bridge was tested with an in-memory ledger. No guarantee that every agent will discover or follow the instructions. Shade exposes no signing or approval tool.
 
 ## Restart and recovery
 
