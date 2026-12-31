@@ -10,17 +10,11 @@ Install [Octra CLI](https://github.com/octralex/octra-cli) and connect your agen
 
 Open your system terminal. On Windows run this in PowerShell with Octra and agents in WSL and Node installed on both sides. On Linux and macOS use Terminal under the same user as Octra. Native Linux and macOS have not been tested end to end.
 
-If npm still lists the placeholder `0.0.0-stage`, use this verified GitHub release directly. Replace `install` with `disable` to stop it after finishing all swaps.
-
-```sh
-npx https://github.com/Wandory/shade-mcp/releases/download/v0.2.0/shade-mcp-0.2.0.tgz install
-```
-
-Once npm lists version 0.2.0 or newer, use the short command.
-
 ```sh
 npx shade-mcp install
 ```
+
+[View on npm](https://www.npmjs.com/package/shade-mcp) or download the [versioned release](https://github.com/Wandory/shade-mcp/releases/tag/v0.2.0).
 
 - Shade installs a background adapter and registers a direct `@shade` agent. Your local model slot stays available. It checks for Codex, Kimi and Antigravity in the current environment. Existing Shade entries are preserved. Check the printed status for each client.
 - **Client scope.** Installation registers user-level tools that can also be available outside Octra. Trusted clients can read wallet data and queue proposals. If prompted, allowing Codex to queue drafts without an interactive tool prompt requires Python 3.11+. The owner still approves each payment in Octra.
